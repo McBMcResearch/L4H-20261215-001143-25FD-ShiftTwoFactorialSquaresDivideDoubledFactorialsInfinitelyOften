@@ -1,0 +1,37 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "若用未显式约束正性的索引写法，n = 0 的条件会化成 4 ∣ 1，所以该点本来就不在解集中。n = 1 的阶乘条件也失败。",
+      "clause": "en-statement",
+      "conclusion": "英文主式是 ((n+2)!)² ∣ (2n)!。副式明确让 (n+1)²(n+2)² 整除中心二项式系数。由于 (n!)² 为正，两式对每个 n 双向等价。",
+      "definitions": "第 7 行的平方作用于 (n+2)! 整体，右侧是 (2n)!。用阶乘递推将前者拆为 (n!)²(n+1)²(n+2)²，再用中心二项式系数恒等式展开右侧。",
+      "dependencies": "冻结目标只用 Mathlib 的自然数阶乘、自然数整除和集合无穷性。约去 (n!)² 合法，因为任何自然数阶乘都严格为正。",
+      "hypotheses": "第 17 行明确给出 k = 2 和 n ≥ 1，并采用自然数整除。Lean 用 n : ℕ 与 0 < n 精确表达正整数域。",
+      "nonvacuity": "无穷性要求超过任意界限的解。OEIS 的 n = 208 说明解集有元素，数表的有限长度无法给出无穷性。",
+      "quantifiers": "第 5 行和第 9 行都要求无穷多个正整数 n。Lean 的 Set.Infinite 作用于满足后续整除谓词的 n 的集合，固定平移量二。",
+      "scope_and_credit": "原刊四位作者点名 k = 2，Balakran 解决的是 k = 1。Land 固定提交中的肯定方向声明完全覆盖本条，作者报告本机构建。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "零依照中文正整数要求被排除。Land 的自然数版本在 n = 0 时也无解，因而补上正性约束不改变其结论。",
+      "clause": "zh-statement",
+      "conclusion": "中文第二式将 (n+1)²(n+2)² 作为中心二项式系数的除数，和第一式约去 (n!)² 所得的整除方向一致。",
+      "definitions": "第 37 行展示 n + 2 取阶乘后整体平方，并以 (2n)! 为被除数。第 39 行的两个平方因子来自 (n+2)! = (n!)(n+1)(n+2)。",
+      "dependencies": "核对使用冻结声明中的 Nat.factorial 与 Set.Infinite，并用正因子的消去给出数学等价性。中文两式及假设通过同版 KaTeX 展示核对。",
+      "hypotheses": "第 43 行限定 k = 2、n ≥ 1 及自然数整除。Lean 的 n : ℕ 和合取式首项 0 < n 恰好给出相同定义域。",
+      "nonvacuity": "n = 208 时中心二项式系数除以 43890² 余数为零。题面要求无穷多个这样的指标，无穷量词在 Lean 声明中逐字保留。",
+      "quantifiers": "中文两句都要求无穷多个正整数 n。Set.Infinite 表示同一集合的无穷性，等价于任给自然数界限均存在更大的解。",
+      "scope_and_credit": "原刊归功于 Erdős、Graham、Ruzsa 和 Straus。中文题名明确限定平移量二，目录的 k ≥ 2 主问还包含其余任意固定平移量。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ddabff70ba63f3ecd235072e4aac5d39518ac5d97af5d2ab3f95e12c1d42678b",
+  "repository": "lean4human/L4H-20261215-001143-25FD-ShiftTwoFactorialSquaresDivideDoubledFactorialsInfinitelyOften",
+  "reviewer_operation": "site-review-9aIdv1STpHJITU0GA_eyn8IaO4bUqFUA0w9AlsQmzI0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "EGRS75 第 90 页原段在一般平移量的对称分母之后明确说连 k = 2 也未能证明。冻结稿两语保留这一子问的无穷性、正整数域、两个相同的移位阶乘、平方及整除方向。逐点约去正的 (n!)² 后恰得两语题面陈述的中心二项式系数形式。冻结目标正好断言同一正整数解集无穷，支持对原子问作出肯定或否定回答。",
+  "source_digest": "6c6b00b7f8087cdd558d8f084ca3c0c02d2a12b524062ad78a3664887cdd8e5e",
+  "target_id": "proposition"
+}

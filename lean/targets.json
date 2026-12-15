@@ -9,5 +9,36 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-001143-25FD-ShiftTwoFactorialSquaresDivideDoubledFactorialsInfinitelyOften",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "51e08a05f9379ed599fb75ac6a8f6504c1252e97efb8928b2ff12ccb7070ea03",
+      "source": {
+        "revision": "237542036b03a55d926c1c501d760644ab5e648c",
+        "path": "README.md",
+        "sha256": "dbf33b5212e3e8e51fe1fdba12c90fc6ffc85bb68388bc3f40d4b098dd228e63",
+        "authors": [
+          "Paul Erdős",
+          "Ronald Graham",
+          "Imre Ruzsa",
+          "Ernst Straus"
+        ],
+        "locator": "Printed page 90, the shift-two case explicitly singled out at the end of the paragraph beginning “Before closing the paper”.",
+        "prior_credit": "Erdős, Graham, Ruzsa and Straus singled out shift two in 1975. Cambie catalogued its solution indices. Land's 2026 Lean development supplies a fixed declaration for infinitude by deduction from shift three, with the build reported by its author."
+      },
+      "reading": {
+        "en": {
+          "statement": "Are there infinitely many positive integers $n$ for which\n$$\n((n+2)!)^2\\mid (2n)! \\, ?\n$$\nEquivalently, does $(n+1)^2(n+2)^2$ divide $\\binom{2n}{n}$ for infinitely many positive integers $n$?",
+          "title": "Erdős Problem 727 on factorial-square divisibility for a shift of two",
+          "value": "This case asks for the squares of two consecutive factors to divide the same central binomial coefficient at arbitrarily large indices. It gives a precise Lean target for the first unsettled shift named in the 1975 paper and for checking recent arguments."
+        },
+        "zh": {
+          "statement": "是否存在无穷多个正整数 $n$ 使\n$$\n((n+2)!)^2\\mid (2n)! \\, ?\n$$\n等价地，是否存在无穷多个正整数 $n$，使 $(n+1)^2(n+2)^2$ 整除 $\\binom{2n}{n}$？",
+          "title": "Erdős 第 727 题中平移量为二的阶乘平方整除问题",
+          "value": "这项子问要求在任意大的指标处，两个连续整数的平方同时整除同一个中心二项式系数。它固定了 1975 年原文点名的首个待解平移量，便于核对近期论证是否确立了无穷性。"
+        }
+      }
+    }
+  }
 }

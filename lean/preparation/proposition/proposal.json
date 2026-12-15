@@ -1,0 +1,84 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Are there infinitely many positive integers $n$ for which\n$$\n((n+2)!)^2\\mid (2n)! \\, ?\n$$\nEquivalently, does $(n+1)^2(n+2)^2$ divide $\\binom{2n}{n}$ for infinitely many positive integers $n$?",
+      "id": "en-statement",
+      "lean_fragment": "Set.Infinite {n : ℕ | 0 < n ∧ (Nat.factorial (n + 2)) ^ 2 ∣ Nat.factorial (2 * n)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "是否存在无穷多个正整数 $n$ 使\n$$\n((n+2)!)^2\\mid (2n)! \\, ?\n$$\n等价地，是否存在无穷多个正整数 $n$，使 $(n+1)^2(n+2)^2$ 整除 $\\binom{2n}{n}$？",
+      "id": "zh-statement",
+      "lean_fragment": "Set.Infinite {n : ℕ | 0 < n ∧ (Nat.factorial (n + 2)) ^ 2 ∣ Nat.factorial (2 * n)}",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ef6e1859efcfaebc4f670a124693e2a581df88aa",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target states the full shift-two question for positive natural numbers. After cancellation of the common factorial square, the square of the product of the next two integers must divide the central binomial coefficient.",
+      "credit": "Paul Erdős, Ronald Graham, Imre Ruzsa and Ernst Straus singled out shift two on printed page 90. Stijn Cambie catalogued examples in OEIS A389396. Johan Land later gave a Lean declaration for the affirmative answer by reducing shift two to shift three. The build and axiom audit are reported by Land.",
+      "motivation": "Erdős Problem 727 asks for infinitely many indices for each fixed integer shift of at least two. The 1975 paper singles out shift two. Balakran proved the shift-one case, in which the square of the first successor of the index divides the central binomial coefficient.",
+      "statement": "Are there infinitely many positive integers $n$ for which\n$$\n((n+2)!)^2\\mid (2n)! \\, ?\n$$\nEquivalently, does $(n+1)^2(n+2)^2$ divide $\\binom{2n}{n}$ for infinitely many positive integers $n$?",
+      "title": "Erdős Problem 727 on factorial-square divisibility for a shift of two"
+    },
+    "zh": {
+      "contribution": "冻结目标用正自然数解集合的无穷性完整表述平移量二的子问。约去共同的阶乘平方后，等价条件是指标之后两个连续整数的乘积的平方整除中心二项式系数。",
+      "credit": "Paul Erdős、Ronald Graham、Imre Ruzsa 和 Ernst Straus 在印本第 90 页点名平移量二。Stijn Cambie 在 OEIS A389396 收录实例。Johan Land 后来给出由平移量三推出平移量二的肯定方向 Lean 声明，并报告了自己的构建与公理检查。",
+      "motivation": "Erdős 第 727 题问每个至少为二的固定整数平移量是否各有无穷多个解。1975 年原刊特地点名平移量二。Balakran 已证明平移量为一的情形。",
+      "statement": "是否存在无穷多个正整数 $n$ 使\n$$\n((n+2)!)^2\\mid (2n)! \\, ?\n$$\n等价地，是否存在无穷多个正整数 $n$，使 $(n+1)^2(n+2)^2$ 整除 $\\binom{2n}{n}$？",
+      "title": "Erdős 第 727 题中平移量为二的阶乘平方整除问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-001143-25FD-ShiftTwoFactorialSquaresDivideDoubledFactorialsInfinitelyOften",
+  "review_scope": {
+    "boundary_cases": "n = 0 由正性排除且原平方条件失败。n = 1 属于定义域，其条件为 36 ∣ 2，仍然失败。无穷性容许任意有限个例外。",
+    "correspondence": {
+      "conclusion": "Set.Infinite 断言满足条件的 n 构成无限集合。左侧阶乘平方是除数，右侧倍增自变量的阶乘是被除数。两语均询问这个命题的真假。",
+      "correspondence": "对每个正整数 n，两种整除式双向等价，见冻结稿第 5–9、35–39 行与 Target.lean 第 3–5 行。因此两式定义相同的正整数解集，冻结命题的证明或否证都能回答原刊点名的子问。",
+      "definitions": "Lean 的 Nat.factorial (n + 2) 是 (n+2)!，平方施于整个阶乘。Nat.factorial (2 * n) 是 (2n)!。利用 (n+2)! = (n!)(n+1)(n+2) 与 (2n)! = (n!)²·C(2n,n)，可在自然数整除式两边约去正整数 (n!)²。",
+      "hypotheses": "n 是满足 0 < n 的自然数，恰对应两语的正整数。原文的 n! 与中心二项式系数已将 n 限在非负范围。固定平移量二时，n = 0 的整除条件为 4 ∣ 1，加入或移除这个点也不影响无穷性。",
+      "reviewer": "site-review-9aIdv1STpHJITU0GA_eyn8IaO4bUqFUA0w9AlsQmzI0",
+      "scope": "第 727 题主问是对每个固定整数 k ≥ 2 分别断言无穷性。原刊同段先记 Balakran 的 k = 1 已知结论。冻结目标只固定 k = 2。Land 的固定声明肯定回答该特例。",
+      "source_statement": "EGRS75 印本第 90 页，PDF 第 8 页，‘Before closing the paper’ 段末把 (2n)! 除以两份 (n+k)!，询问固定平移量是否有无穷多个整数解，并以 ‘even for k = 2’ 明确点名本子问。"
+    },
+    "dependencies": "冻结声明仅导入 Mathlib。等价性用阶乘递推、中心二项式系数恒等式和正整数因子的整除消去。文献中 Land 的证明声明及作者构建记录属于另行核对的出处，本次验收限于静态内容和 KaTeX 渲染。",
+    "domains": "n : ℕ 且 0 < n。阶乘、乘方和整除均在自然数中解释。题面把同一 n 同时用于 n + 2、2n 与中心二项式系数。",
+    "nonvacuity": "OEIS A389396 的首个例子 n = 208 经整数取余核对。无穷性要求任意大界限外仍有解，有限数表只支持其中的实例。",
+    "preparer": "site-publication-ef6e1859efcfaebc4f670a124693e2a581df88aa",
+    "reviewer": "site-review-9aIdv1STpHJITU0GA_eyn8IaO4bUqFUA0w9AlsQmzI0",
+    "source_sha256": "6c6b00b7f8087cdd558d8f084ca3c0c02d2a12b524062ad78a3664887cdd8e5e",
+    "target_digest": "51e08a05f9379ed599fb75ac6a8f6504c1252e97efb8928b2ff12ccb7070ea03"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Paul Erdős",
+      "Ronald Graham",
+      "Imre Ruzsa",
+      "Ernst Straus"
+    ],
+    "locator": "Printed page 90, the shift-two case explicitly singled out at the end of the paragraph beginning “Before closing the paper”.",
+    "path": "README.md",
+    "prior_credit": "Erdős, Graham, Ruzsa and Straus singled out shift two in 1975. Cambie catalogued its solution indices. Land's 2026 Lean development supplies a fixed declaration for infinitude by deduction from shift three, with the build reported by its author.",
+    "revision": "ef6e1859efcfaebc4f670a124693e2a581df88aa",
+    "sha256": "6c6b00b7f8087cdd558d8f084ca3c0c02d2a12b524062ad78a3664887cdd8e5e"
+  },
+  "source_digest": "6c6b00b7f8087cdd558d8f084ca3c0c02d2a12b524062ad78a3664887cdd8e5e",
+  "sources": {
+    "README.md": {
+      "sha256": "6c6b00b7f8087cdd558d8f084ca3c0c02d2a12b524062ad78a3664887cdd8e5e"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := (\nSet.Infinite {n : ℕ | 0 < n ∧ (Nat.factorial (n + 2)) ^ 2 ∣ Nat.factorial (2 * n)}\n)\n",
+    "state": "preparing",
+    "target_digest": "51e08a05f9379ed599fb75ac6a8f6504c1252e97efb8928b2ff12ccb7070ea03"
+  },
+  "target_id": "proposition"
+}

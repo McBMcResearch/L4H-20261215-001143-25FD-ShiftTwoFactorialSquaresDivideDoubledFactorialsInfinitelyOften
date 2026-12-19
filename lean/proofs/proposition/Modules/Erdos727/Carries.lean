@@ -16,7 +16,7 @@ open Finset
 /-- Kummer's theorem in the form used throughout: `carry p n` is the number of levels
 `1 ≤ i < b` at which doubling `n` produces a carry, for any `b > log_p (2n)`. -/
 theorem carry_eq_card {p n b : ℕ} (hp : p.Prime) (hb : Nat.log p (2 * n) < b) :
-    carry p n = #{i ∈ Ico 1 b | p ^ i ≤ 2 * (n % p ^ i)} := by
+    carry p n = ((Ico 1 b).filter (fun i => p ^ i ≤ 2 * (n % p ^ i))).card := by
   unfold carry
   have h2n : (2 * n).choose n = (n + n).choose n := by rw [two_mul]
   rw [Nat.centralBinom_eq_two_mul_choose, h2n,
@@ -28,7 +28,7 @@ theorem carry_eq_card {p n b : ℕ} (hp : p.Prime) (hb : Nat.log p (2 * n) < b) 
 
 /-- Any finite set of carrying levels gives a lower bound on `carry p n`. -/
 theorem card_le_carry {p n : ℕ} (hp : p.Prime) (s : Finset ℕ)
-    (hs : ∀ i ∈ s, 1 ≤ i ∧ p ^ i ≤ 2 * (n % p ^ i)) : #s ≤ carry p n := by
+    (hs : ∀ i ∈ s, 1 ≤ i ∧ p ^ i ≤ 2 * (n % p ^ i)) : s.card ≤ carry p n := by
   rw [carry_eq_card hp (Nat.lt_succ_self (Nat.log p (2 * n)))]
   apply Finset.card_le_card
   intro i hi

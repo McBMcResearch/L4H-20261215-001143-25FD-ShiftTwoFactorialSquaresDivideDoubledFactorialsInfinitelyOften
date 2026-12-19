@@ -136,8 +136,7 @@ theorem v₀_lt {X p : ℕ} (r : ℕ) (hp : 0 < p) : v₀ X p r < X + p := by
 /-- The bad set injects into `{z < X/p + 1 : F (v₀ + p z) mod p^J ∈ T}`. -/
 theorem card_badSet_le_card_filter {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ)
     {J : ℕ} (hJ : 1 ≤ J) {r : ℕ} (hr : r < p) (hroot : ∀ v, p ∣ Lv i v ↔ v % p = r) :
-    #(badSet X i p) ≤ #{z ∈ range (X / p + 1) |
-      F (v₀ X p r + p * z) % p ^ J ∈ digitSet p (carryDigits p (shift i) J)} := by
+    (badSet X i p).card ≤ ((range (X / p + 1)).filter (fun z => F (v₀ X p r + p * z) % p ^ J ∈ digitSet p (carryDigits p (shift i) J))).card := by
   classical
   have hp0 := hp.pos
   have hpY' : 1000 < p := hpY
@@ -394,7 +393,7 @@ theorem norm_sq_weyl_le {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) {w : 
 `#(badSet X i p) ≤ (X/p + 1) ρ^{J-1} + (2(2 + log p))^J √(Wb2 (X/p + 1) p J)`. -/
 theorem card_badSet_le_main_add_err {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ)
     {J : ℕ} (hJ : 4 ≤ J) :
-    (#(badSet X i p) : ℝ) ≤ ((X : ℝ) / p + 1) * ρM ^ (J - 1) +
+    ((badSet X i p).card : ℝ) ≤ ((X : ℝ) / p + 1) * ρM ^ (J - 1) +
       (2 * (2 + log p)) ^ J * √(Wb2 ((X : ℝ) / p + 1) p J) := by
   have hpY' : 1000 < p := hpY
   have hp0 : 0 < p := hp.pos
@@ -435,21 +434,21 @@ theorem card_badSet_le_main_add_err {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : 
     exact Nat.cast_div_le
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   -- main term
-  have hTle : (#T : ℝ) ≤ (((p : ℝ) + 1) / 2) ^ (J - 1) := by
+  have hTle : (T.card : ℝ) ≤ (((p : ℝ) + 1) / 2) ^ (J - 1) := by
     have h1 := card_carryDigitSet_le p (shift i) (by omega : 1 ≤ J)
     have h2 : (((p + 1) / 2 : ℕ) : ℝ) ≤ ((p : ℝ) + 1) / 2 := by
       have := Nat.cast_div_le (α := ℝ) (m := p + 1) (n := 2)
       push_cast at this
       exact this
-    calc (#T : ℝ) ≤ (((p + 1) / 2 : ℕ) : ℝ) ^ (J - 1) := by exact_mod_cast h1
+    calc (T.card : ℝ) ≤ (((p + 1) / 2 : ℕ) : ℝ) ^ (J - 1) := by exact_mod_cast h1
       _ ≤ (((p : ℝ) + 1) / 2) ^ (J - 1) := pow_le_pow_left₀ (by positivity) h2 _
-  have hmainle : (L : ℝ) * #T / (p : ℝ) ^ (J - 1) ≤ ((X : ℝ) / p + 1) * ρM ^ (J - 1) := by
+  have hmainle : (L : ℝ) * T.card / (p : ℝ) ^ (J - 1) ≤ ((X : ℝ) / p + 1) * ρM ^ (J - 1) := by
     have hρ : ((p : ℝ) + 1) / (2 * p) ≤ ρM := by
       have hp1000 : (1000 : ℝ) < p := by exact_mod_cast hpY'
       unfold ρM
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]
       linarith
-    calc (L : ℝ) * #T / (p : ℝ) ^ (J - 1)
+    calc (L : ℝ) * T.card / (p : ℝ) ^ (J - 1)
         ≤ ((X : ℝ) / p + 1) * (((p : ℝ) + 1) / 2) ^ (J - 1) / (p : ℝ) ^ (J - 1) := by
           gcongr
       _ = ((X : ℝ) / p + 1) * (((p : ℝ) + 1) / (2 * p)) ^ (J - 1) := by
@@ -480,7 +479,7 @@ theorem card_badSet_le_main_add_err {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : 
       _ = (2 * (2 + log p)) ^ J * √(Wb2 ((X : ℝ) / p + 1) p J) := by
           rw [show (2 * (p : ℝ) * (2 + log p)) = (2 * (2 + log p)) * p by ring, mul_pow]
           field_simp
-  calc (#(badSet X i p) : ℝ) ≤ (#{z ∈ range L | F (w + p * z) % p ^ J ∈ T} : ℝ) := by
+  calc ((badSet X i p).card : ℝ) ≤ (((range L).filter (fun z => F (w + p * z) % p ^ J ∈ T)).card : ℝ) := by
         exact_mod_cast hcard
     _ ≤ _ := hmain
     _ ≤ _ := add_le_add hmainle herr
@@ -690,14 +689,14 @@ theorem mem_mediumR {X p : ℕ} : p ∈ mediumR X ↔ p.Prime ∧ Y < p ∧ p �
   rw [Finset.mem_filter, mem_primeRange]
   tauto
 
-theorem card_mediumR_le (X : ℕ) : (#(mediumR X) : ℝ) ≤ (X : ℝ) ^ ((1 : ℝ) / 2 + η) + 1 := by
+theorem card_mediumR_le (X : ℕ) : ((mediumR X).card : ℝ) ≤ (X : ℝ) ^ ((1 : ℝ) / 2 + η) + 1 := by
   have hsub : mediumR X ⊆ Finset.range (⌊(X : ℝ) ^ ((1 : ℝ) / 2 + η)⌋₊ + 1) := by
     intro p hp
     rw [Finset.mem_range, Nat.lt_succ_iff, Nat.le_floor_iff (by positivity)]
     exact (mem_mediumR.mp hp).2.2.2.2
   have h := Finset.card_le_card hsub
   rw [Finset.card_range] at h
-  calc (#(mediumR X) : ℝ) ≤ ((⌊(X : ℝ) ^ ((1 : ℝ) / 2 + η)⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast h
+  calc ((mediumR X).card : ℝ) ≤ ((⌊(X : ℝ) ^ ((1 : ℝ) / 2 + η)⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast h
     _ = (⌊(X : ℝ) ^ ((1 : ℝ) / 2 + η)⌋₊ : ℝ) + 1 := by push_cast; ring
     _ ≤ (X : ℝ) ^ ((1 : ℝ) / 2 + η) + 1 := by
         gcongr
@@ -752,7 +751,7 @@ theorem pos_of_mem_mediumR {X p : ℕ} (hp : p ∈ mediumR X) : 0 < X := by
 
 /-- `badSet X i p` lies in a single class modulo `p`, so it has at most `X / p + 1` elements. -/
 theorem card_badSet_le_div_add_one_med {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ) :
-    (#(badSet X i p) : ℝ) ≤ X / p + 1 := by
+    ((badSet X i p).card : ℝ) ≤ X / p + 1 := by
   classical
   obtain ⟨r, -, hr⟩ := exists_root hp hpY i
   have hsub : badSet X i p ⊆ {v ∈ Ico X (X + X) | v % p = r} := by
@@ -761,7 +760,7 @@ theorem card_badSet_le_div_add_one_med {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i
     rw [Finset.mem_filter] at hv ⊢
     rw [two_mul] at hv
     exact ⟨hv.1, (hr v).mp hv.2.1⟩
-  calc (#(badSet X i p) : ℝ) ≤ #{v ∈ Ico X (X + X) | v % p = r} := by
+  calc ((badSet X i p).card : ℝ) ≤ ((Ico X (X + X)).filter (fun v => v % p = r)).card := by
         exact_mod_cast card_le_card hsub
     _ ≤ X / p + 1 := card_filter_mod_eq_le_real hp.pos
 
@@ -811,18 +810,18 @@ theorem sum_stripR_le {C : ℝ} (hC0 : 0 ≤ C)
     (hC : ∀ x : ℝ, 2 ≤ x → ∀ a b : ℝ, 1 ≤ a → a ≤ b → 2 ≤ x ^ (1 / b) →
       ∑ p ∈ primeBlock x a b, (1 : ℝ) / p ≤ log (b / a) + C * b / log x)
     {X : ℕ} (hX : 2 ≤ X) (hX2 : 2 ≤ (X : ℝ) ^ ((1 : ℝ) / 2 - η)) (i : Fin 6) :
-    ∑ p ∈ stripR X, (#(badSet X i p) : ℝ) ≤ X * (5 * η + 3 * (C / log X)) + #(mediumR X) := by
+    ∑ p ∈ stripR X, ((badSet X i p).card : ℝ) ≤ X * (5 * η + 3 * (C / log X)) + (mediumR X).card := by
   have hX0 : (0 : ℝ) ≤ X := Nat.cast_nonneg X
-  calc ∑ p ∈ stripR X, (#(badSet X i p) : ℝ) ≤ ∑ p ∈ stripR X, ((X : ℝ) * (1 / p) + 1) := by
+  calc ∑ p ∈ stripR X, ((badSet X i p).card : ℝ) ≤ ∑ p ∈ stripR X, ((X : ℝ) * (1 / p) + 1) := by
         refine Finset.sum_le_sum fun p hp => ?_
         obtain ⟨hpr, hpY, -, -⟩ := mem_stripR hp
         rw [mul_one_div]
         exact card_badSet_le_div_add_one_med hpr hpY i X
-    _ = X * ∑ p ∈ stripR X, (1 : ℝ) / p + #(stripR X) := by
+    _ = X * ∑ p ∈ stripR X, (1 : ℝ) / p + (stripR X).card := by
         rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.mul_sum]
-    _ ≤ X * (5 * η + 3 * (C / log X)) + #(mediumR X) := by
+    _ ≤ X * (5 * η + 3 * (C / log X)) + (mediumR X).card := by
         have h1 := sum_inv_stripR_le hC0 hC hX hX2
-        have h2 : (#(stripR X) : ℝ) ≤ #(mediumR X) := by
+        have h2 : ((stripR X).card : ℝ) ≤ (mediumR X).card := by
           exact_mod_cast Finset.card_le_card (stripR_subset X)
         have h3 := mul_le_mul_of_nonneg_left h1 hX0
         linarith
@@ -1041,15 +1040,15 @@ theorem sum_properR_le {C : ℝ} (hC0 : 0 ≤ C)
       ∑ p ∈ primeBlock x a b, (1 : ℝ) / p ≤ log (b / a) + C * b / log x)
     {X : ℕ} (hX : 2 ≤ X) (hX20 : 2 ≤ (X : ℝ) ^ ((1 : ℝ) / 20 - η)) (hΩ : Ωb X ≤ 1 / 10 ^ 8)
     (i : Fin 6) :
-    ∑ p ∈ properR X, (#(badSet X i p) : ℝ) ≤
-      X * (535 / 10000 + 36 * (1 / 10 ^ 5 + 21 * (C / log X))) + #(mediumR X)
+    ∑ p ∈ properR X, ((badSet X i p).card : ℝ) ≤
+      X * (535 / 10000 + 36 * (1 / 10 ^ 5 + 21 * (C / log X))) + (mediumR X).card
         + X / 10000 * (9 + 20 * (C / log X)) := by
   have hX1 : 1 ≤ X := by omega
   have hXR : (1 : ℝ) ≤ X := by exact_mod_cast hX1
   have hX0 : (0 : ℝ) ≤ X := by linarith
   have hX20' : 2 ≤ (X : ℝ) ^ ((1 : ℝ) / 20) :=
     hX20.trans (Real.rpow_le_rpow_of_exponent_le hXR (by unfold η; norm_num))
-  have hterm : ∀ p ∈ properR X, (#(badSet X i p) : ℝ) ≤
+  have hterm : ∀ p ∈ properR X, ((badSet X i p).card : ℝ) ≤
       ((X : ℝ) / p + 1) * ρM ^ (Jlev X p - 1) + (X : ℝ) / p / 10000 := by
     intro p hp
     obtain ⟨hpr, hpY, -, h20, hle⟩ := mem_properR hp
@@ -1057,13 +1056,13 @@ theorem sum_properR_le {C : ℝ} (hC0 : 0 ≤ C)
     have h2 := err_le hX1 hΩ h20 hle
     linarith
   have hmain := sum_main_properR_le hC0 hC hX hX20
-  have hcount : ∑ p ∈ properR X, ρM ^ (Jlev X p - 1) ≤ (#(mediumR X) : ℝ) := by
+  have hcount : ∑ p ∈ properR X, ρM ^ (Jlev X p - 1) ≤ ((mediumR X).card : ℝ) := by
     calc ∑ p ∈ properR X, ρM ^ (Jlev X p - 1) ≤ ∑ p ∈ properR X, (1 : ℝ) :=
           Finset.sum_le_sum fun p _ => pow_le_one₀ ρM_pos.le ρM_le_one
-      _ = #(properR X) := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
-      _ ≤ #(mediumR X) := by exact_mod_cast Finset.card_le_card (properR_subset X)
+      _ = (properR X).card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+      _ ≤ (mediumR X).card := by exact_mod_cast Finset.card_le_card (properR_subset X)
   have hinv := sum_inv_properR_le hC hX hX20'
-  calc ∑ p ∈ properR X, (#(badSet X i p) : ℝ)
+  calc ∑ p ∈ properR X, ((badSet X i p).card : ℝ)
       ≤ ∑ p ∈ properR X, (((X : ℝ) / p + 1) * ρM ^ (Jlev X p - 1) + (X : ℝ) / p / 10000) :=
         Finset.sum_le_sum hterm
     _ = X * ∑ p ∈ properR X, ρM ^ (Jlev X p - 1) / p + ∑ p ∈ properR X, ρM ^ (Jlev X p - 1)
@@ -1071,7 +1070,7 @@ theorem sum_properR_le {C : ℝ} (hC0 : 0 ≤ C)
         rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun p _ => ?_
         ring
-    _ ≤ X * (535 / 10000 + 36 * (1 / 10 ^ 5 + 21 * (C / log X))) + #(mediumR X)
+    _ ≤ X * (535 / 10000 + 36 * (1 / 10 ^ 5 + 21 * (C / log X))) + (mediumR X).card
           + X / 10000 * (9 + 20 * (C / log X)) := by
         have h1 := mul_le_mul_of_nonneg_left hmain hX0
         have h2 := mul_le_mul_of_nonneg_left hinv (by positivity : (0 : ℝ) ≤ X / 10000)
@@ -1080,7 +1079,7 @@ theorem sum_properR_le {C : ℝ} (hC0 : 0 ≤ C)
 
 /-- **Sections 9 and 10**: medium primes and boundary strips. -/
 theorem medium_bound : ∀ᶠ X : ℕ in atTop,
-    (∑ i, ∑ p ∈ mediumR X, #(badSet X i p) : ℝ) ≤ (35 / 100) * X := by
+    (∑ i, ∑ p ∈ mediumR X, (badSet X i p).card : ℝ) ≤ (35 / 100) * X := by
   obtain ⟨C, hC0, hC⟩ := sum_inv_prime_block
   have ev1 : ∀ᶠ X : ℕ in atTop, Ωb X ≤ 1 / 10 ^ 8 := eventually_Ωb
   have ev2 : ∀ᶠ X : ℕ in atTop, (2 : ℝ) ≤ (X : ℝ) ^ ((1 : ℝ) / 20 - η) :=
@@ -1119,8 +1118,8 @@ theorem medium_bound : ∀ᶠ X : ℕ in atTop,
     linarith
   have hX2' : 2 ≤ (X : ℝ) ^ ((1 : ℝ) / 2 - η) :=
     hX2.trans (Real.rpow_le_rpow_of_exponent_le hXR (by unfold η; norm_num))
-  have hmed : (#(mediumR X) : ℝ) ≤ X / 10 ^ 4 := (card_mediumR_le X).trans hX4
-  have hform : ∀ i : Fin 6, ∑ p ∈ mediumR X, (#(badSet X i p) : ℝ) ≤ (56 / 1000) * X := by
+  have hmed : ((mediumR X).card : ℝ) ≤ X / 10 ^ 4 := (card_mediumR_le X).trans hX4
+  have hform : ∀ i : Fin 6, ∑ p ∈ mediumR X, ((badSet X i p).card : ℝ) ≤ (56 / 1000) * X := by
     intro i
     rw [sum_mediumR_split]
     have h1 := sum_properR_le hC0 hC hX5 hX2 hX1 i
@@ -1128,7 +1127,7 @@ theorem medium_bound : ∀ᶠ X : ℕ in atTop,
     have h3 := mul_le_mul_of_nonneg_left hCl hX0
     unfold η at h2
     nlinarith
-  calc (∑ i, ∑ p ∈ mediumR X, #(badSet X i p) : ℝ)
+  calc (∑ i, ∑ p ∈ mediumR X, (badSet X i p).card : ℝ)
       ≤ ∑ i : Fin 6, (56 / 1000) * (X : ℝ) := Finset.sum_le_sum fun i _ => hform i
     _ = 6 * ((56 / 1000) * X) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

@@ -91,12 +91,12 @@ theorem ℓ_eq_imp' {X p m : ℕ} (hp : 2 ≤ p) (hX : 1 ≤ X) (hm : 1 ≤ m) (
 /-- The per-prime bound in real form. -/
 theorem card_badSet_le_real {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ)
     {m : ℕ} (hm : 1 ≤ m) (hℓ : ℓ X p = m) :
-    (#(badSet X i p) : ℝ) ≤ (X / p) * ρ ^ (m - 1) + (p : ℝ) ^ (m - 1) := by
+    ((badSet X i p).card : ℝ) ≤ (X / p) * ρ ^ (m - 1) + (p : ℝ) ^ (m - 1) := by
   have hN := card_badSet_le hp hpY i X hm
   have hpR : (1000 : ℝ) < p := by unfold Y at hpY; exact_mod_cast hpY
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
-  have hcast : (#(badSet X i p) : ℝ) ≤
+  have hcast : ((badSet X i p).card : ℝ) ≤
       (((p + 1) / 2 : ℕ) : ℝ) ^ k * (((X / p ^ (k + 1) : ℕ) : ℝ) + 1) := by
     exact_mod_cast hN
   have h1 : (((p + 1) / 2 : ℕ) : ℝ) ≤ ((p : ℝ) + 1) / 2 := by
@@ -109,7 +109,7 @@ theorem card_badSet_le_real {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (
     exact this
   have hpos : (0 : ℝ) < p := by linarith
   have hp0 : (p : ℝ) ≠ 0 := hpos.ne'
-  calc (#(badSet X i p) : ℝ)
+  calc ((badSet X i p).card : ℝ)
       ≤ (((p + 1) / 2 : ℕ) : ℝ) ^ k * (((X / p ^ (k + 1) : ℕ) : ℝ) + 1) := hcast
     _ ≤ (((p : ℝ) + 1) / 2) ^ k * ((X : ℝ) / (p : ℝ) ^ (k + 1) + 1) := by
         gcongr
@@ -140,10 +140,10 @@ theorem smallR_subset_range (X : ℕ) :
   rw [Finset.mem_range, Nat.lt_succ_iff, Nat.le_floor_iff (by positivity)]
   exact (mem_smallR.mp hp).2.2.2
 
-theorem card_smallR_le (X : ℕ) : (#(smallR X) : ℝ) ≤ (X : ℝ) ^ ((1 : ℝ) / 20) + 1 := by
+theorem card_smallR_le (X : ℕ) : ((smallR X).card : ℝ) ≤ (X : ℝ) ^ ((1 : ℝ) / 20) + 1 := by
   have h := Finset.card_le_card (smallR_subset_range X)
   rw [Finset.card_range] at h
-  calc (#(smallR X) : ℝ) ≤ ((⌊(X : ℝ) ^ ((1 : ℝ) / 20)⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast h
+  calc ((smallR X).card : ℝ) ≤ ((⌊(X : ℝ) ^ ((1 : ℝ) / 20)⌋₊ + 1 : ℕ) : ℝ) := by exact_mod_cast h
     _ = (⌊(X : ℝ) ^ ((1 : ℝ) / 20)⌋₊ : ℝ) + 1 := by push_cast; ring
     _ ≤ (X : ℝ) ^ ((1 : ℝ) / 20) + 1 := by
         gcongr
@@ -181,7 +181,7 @@ theorem sum_pow_ℓ_le {X : ℕ} (hX : 3 ^ 20 ≤ X) :
   have hkey : 1000 * (y + 1) ≤ y ^ 9 * y := by
     nlinarith [mul_le_mul_of_nonneg_right h9 hy0]
   calc ∑ p ∈ smallR X, (p : ℝ) ^ (ℓ X p - 1) ≤ ∑ p ∈ smallR X, y ^ 10 := Finset.sum_le_sum hterm
-    _ = #(smallR X) * y ^ 10 := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ = (smallR X).card * y ^ 10 := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (y + 1) * y ^ 10 := by gcongr; exact card_smallR_le X
     _ ≤ y ^ 20 / 1000 := by
         rw [le_div_iff₀ (by norm_num)]
@@ -349,7 +349,7 @@ theorem sum_main_le {C : ℝ} (hC0 : 0 ≤ C)
 
 /-- **Section 7**: very small primes. -/
 theorem small_bound : ∀ᶠ X : ℕ in atTop,
-    (∑ i, ∑ p ∈ smallR X, #(badSet X i p) : ℝ) ≤ (2 / 100) * X := by
+    (∑ i, ∑ p ∈ smallR X, (badSet X i p).card : ℝ) ≤ (2 / 100) * X := by
   obtain ⟨C, hC0, hC⟩ := sum_inv_prime_block
   rw [Filter.eventually_atTop]
   refine ⟨max (3 ^ 20) ⌈Real.exp (10000 * C)⌉₊, fun X hX => ?_⟩
@@ -366,10 +366,10 @@ theorem small_bound : ∀ᶠ X : ℕ in atTop,
   have hD : C / log X * 4 ≤ 4 / 10000 := by
     rw [div_mul_eq_mul_div, div_le_div_iff₀ hlog (by norm_num)]
     nlinarith
-  have hi : ∀ i : Fin 6, ∑ p ∈ smallR X, (#(badSet X i p) : ℝ)
+  have hi : ∀ i : Fin 6, ∑ p ∈ smallR X, ((badSet X i p).card : ℝ)
       ≤ (X : ℝ) * (4 / 10000 + C / log X * 4) + X / 1000 := by
     intro i
-    calc ∑ p ∈ smallR X, (#(badSet X i p) : ℝ)
+    calc ∑ p ∈ smallR X, ((badSet X i p).card : ℝ)
         ≤ ∑ p ∈ smallR X, ((X / p) * ρ ^ (ℓ X p - 1) + (p : ℝ) ^ (ℓ X p - 1)) := by
           refine Finset.sum_le_sum fun p hp => ?_
           obtain ⟨hprime, hpY, -, hp20⟩ := mem_smallR.mp hp
@@ -385,7 +385,7 @@ theorem small_bound : ∀ᶠ X : ℕ in atTop,
           gcongr
           · exact sum_main_le hC0 hC hX2
           · exact sum_pow_ℓ_le hX3
-  calc (∑ i, ∑ p ∈ smallR X, #(badSet X i p) : ℝ)
+  calc (∑ i, ∑ p ∈ smallR X, (badSet X i p).card : ℝ)
       ≤ ∑ i : Fin 6, ((X : ℝ) * (4 / 10000 + C / log X * 4) + X / 1000) :=
         Finset.sum_le_sum fun i _ => hi i
     _ = 6 * ((X : ℝ) * (4 / 10000 + C / log X * 4) + X / 1000) := by

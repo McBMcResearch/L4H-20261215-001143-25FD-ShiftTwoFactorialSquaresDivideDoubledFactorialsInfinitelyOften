@@ -123,16 +123,16 @@ def badRes : Fin 6 → Finset ℕ :=
     {1, 23, 29, 37, 41, 47, 71, 103, 107, 139, 163, 169, 173, 181, 187, 209}, ∅,
     {1, 13, 29, 41, 43, 71, 83, 97, 113, 127, 139, 167, 169, 181, 197, 209}]
 
-theorem card_badRes_zero : #(badRes 0) = 8 := by decide
-theorem card_badRes_three : #(badRes 3) = 16 := by decide
-theorem card_badRes_five : #(badRes 5) = 16 := by decide
+theorem card_badRes_zero : (badRes 0).card = 8 := by decide
+theorem card_badRes_three : (badRes 3).card = 16 := by decide
+theorem card_badRes_five : (badRes 5).card = 16 := by decide
 
 theorem badRes_one : badRes 1 = ∅ := rfl
 theorem badRes_two : badRes 2 = ∅ := rfl
 theorem badRes_four : badRes 4 = ∅ := rfl
 
 /-- `8 + 0 + 0 + 16 + 0 + 16 = 40` bad classes in total. -/
-theorem sum_card_badRes : ∑ i : Fin 6, #(badRes i) = 40 := by decide
+theorem sum_card_badRes : ∑ i : Fin 6, (badRes i).card = 40 := by decide
 
 theorem badRes_subset (i : Fin 6) : ∀ c ∈ badRes i, c < 210 ∧ Nat.Coprime c 210 := by
   fin_cases i <;> decide
@@ -354,7 +354,7 @@ theorem mem_largeR {X p : ℕ} : p ∈ largeR X ↔
 
 /-- `badSet X i p` lies in a single class modulo `p`, so it has at most `X / p + 1` elements. -/
 theorem card_badSet_le_div_add_one {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ) :
-    (#(badSet X i p) : ℝ) ≤ X / p + 1 := by
+    ((badSet X i p).card : ℝ) ≤ X / p + 1 := by
   classical
   obtain ⟨r, -, hr⟩ := exists_root hp hpY i
   have hsub : badSet X i p ⊆ {v ∈ Ico X (X + X) | v % p = r} := by
@@ -363,7 +363,7 @@ theorem card_badSet_le_div_add_one {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : F
     rw [Finset.mem_filter] at hv ⊢
     rw [two_mul] at hv
     exact ⟨hv.1, (hr v).mp hv.2.1⟩
-  calc (#(badSet X i p) : ℝ) ≤ #{v ∈ Ico X (X + X) | v % p = r} := by
+  calc ((badSet X i p).card : ℝ) ≤ ((Ico X (X + X)).filter (fun v => v % p = r)).card := by
         exact_mod_cast card_le_card hsub
     _ ≤ X / p + 1 := card_filter_mod_eq_le_real hp.pos
 
@@ -403,8 +403,8 @@ theorem sq_gt_of_mem_largeR {X p : ℕ} (hX0 : 0 < X) (hη : (400 * Cb : ℝ) �
 bad class contributes at most `ε` to `∑ 1/p`. -/
 theorem sum_form_le (i : Fin 6) {X : ℕ} (hX : ∀ p ∈ largeR X, 400 * Cb * X < p ^ 2) {ε : ℝ}
     (hε : ∀ c ∈ badRes i, ∑ p ∈ (largeR X).filter (fun p => p % 210 = c), (1 : ℝ) / p ≤ ε) :
-    ∑ p ∈ largeR X, (#(badSet X i p) : ℝ) ≤ X * (#(badRes i) * ε) + #(largeR X) := by
-  calc ∑ p ∈ largeR X, (#(badSet X i p) : ℝ)
+    ∑ p ∈ largeR X, ((badSet X i p).card : ℝ) ≤ X * ((badRes i).card * ε) + (largeR X).card := by
+  calc ∑ p ∈ largeR X, ((badSet X i p).card : ℝ)
       ≤ ∑ p ∈ largeR X, ((X : ℝ) * (if p % 210 ∈ badRes i then (1 : ℝ) / p else 0) + 1) := by
         refine sum_le_sum fun p hp => ?_
         obtain ⟨hpr, hpY, -, -⟩ := mem_largeR.mp hp
@@ -414,29 +414,29 @@ theorem sum_form_le (i : Fin 6) {X : ℕ} (hX : ∀ p ∈ largeR X, 400 * Cb * X
         · rw [badSet_eq_empty_of_not_mem_badRes hpr hpY i (hX p hp) h]
           simp
     _ = X * ∑ p ∈ (largeR X).filter (fun p => p % 210 ∈ badRes i), (1 : ℝ) / p
-          + #(largeR X) := by
+          + (largeR X).card := by
         rw [sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, ← mul_sum, sum_filter]
     _ = X * ∑ c ∈ badRes i, ∑ p ∈ ((largeR X).filter (fun p => p % 210 ∈ badRes i)).filter
-          (fun p => p % 210 = c), (1 : ℝ) / p + #(largeR X) := by
+          (fun p => p % 210 = c), (1 : ℝ) / p + (largeR X).card := by
         rw [sum_fiberwise_of_maps_to (fun p hp => (mem_filter.mp hp).2)]
-    _ ≤ X * ∑ c ∈ badRes i, ε + #(largeR X) := by
+    _ ≤ X * ∑ c ∈ badRes i, ε + (largeR X).card := by
         gcongr with c hc
         refine (sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => by positivity)).trans (hε c hc)
         intro p hp
         simp only [mem_filter] at hp ⊢
         exact ⟨hp.1.1, hp.2⟩
-    _ = X * (#(badRes i) * ε) + #(largeR X) := by rw [sum_const, nsmul_eq_mul]
+    _ = X * ((badRes i).card * ε) + (largeR X).card := by rw [sum_const, nsmul_eq_mul]
 
 /-! ### Counting the large primes -/
 
-theorem card_primesLE_eq (n : ℕ) : #(Nat.primesLE n) = Nat.primeCounting n := by
+theorem card_primesLE_eq (n : ℕ) : (Nat.primesLE n).card = Nat.primeCounting n := by
   unfold Nat.primeCounting Nat.primeCounting'
   rw [Nat.count_eq_card_filter_range]
   rfl
 
 /-- `6 #(largeR X) ≤ 0.016 X` for `X ≥ 2 Cb · 1500² + 4` with `log X ≥ 3000 Cb log 4`. -/
 theorem card_largeR_le {X : ℕ} (hX : 2 * Cb * 1500 ^ 2 + 4 ≤ X)
-    (hlog : 3000 * Cb * log 4 ≤ log X) : (6 * #(largeR X) : ℝ) ≤ (16 / 1000) * X := by
+    (hlog : 3000 * Cb * log 4 ≤ log X) : (6 * (largeR X).card : ℝ) ≤ (16 / 1000) * X := by
   have hCbN : 1 ≤ Cb := by unfold Cb; omega
   have hCb : (1 : ℝ) ≤ Cb := by exact_mod_cast hCbN
   have hX4 : 4 ≤ X := le_trans (Nat.le_add_left 4 _) hX
@@ -449,7 +449,7 @@ theorem card_largeR_le {X : ℕ} (hX : 2 * Cb * 1500 ^ 2 + 4 ≤ X)
   have hlogX : 0 < log X := Real.log_pos (by linarith)
   have hlogn : log X ≤ log ((2 * Cb * X : ℕ) : ℝ) := Real.log_le_log hX0 hXn
   have hlog4 : 0 < log 4 := Real.log_pos (by norm_num)
-  have h1 : #(largeR X) ≤ #(Nat.primesLE (2 * Cb * X)) := by
+  have h1 : (largeR X).card ≤ (Nat.primesLE (2 * Cb * X)).card := by
     apply card_le_card
     intro p hp
     obtain ⟨hpr, -, hle, -⟩ := mem_largeR.mp hp
@@ -472,7 +472,7 @@ theorem card_largeR_le {X : ℕ} (hX : 2 * Cb * 1500 ^ 2 + 4 ≤ X)
       nlinarith
     calc √((2 * Cb * X : ℕ) : ℝ) ≤ √(((X : ℝ) / 1500) ^ 2) := Real.sqrt_le_sqrt h3
       _ = X / 1500 := Real.sqrt_sq (by positivity)
-  have h1r : (#(largeR X) : ℝ) ≤ #(Nat.primesLE (2 * Cb * X)) := by exact_mod_cast h1
+  have h1r : ((largeR X).card : ℝ) ≤ (Nat.primesLE (2 * Cb * X)).card := by exact_mod_cast h1
   linarith
 
 /-! ### The Mertens sums over the bad classes -/
@@ -574,7 +574,7 @@ theorem loglog_diff_le {X K : ℝ} (hX : 1 < X) (hK : 1 ≤ K)
 
 /-- **Section 11**: large primes, conditional on Mertens' theorem in progressions mod `210`. -/
 theorem large_bound (hM : MertensAP 210) : ∀ᶠ X : ℕ in atTop,
-    (∑ i, ∑ p ∈ largeR X, #(badSet X i p) : ℝ) ≤ (60 / 100) * X := by
+    (∑ i, ∑ p ∈ largeR X, (badSet X i p).card : ℝ) ≤ (60 / 100) * X := by
   obtain ⟨B, C, hBC⟩ := mertensAP_classes hM
   -- a uniform bound for the finitely many error constants
   set K : ℝ := ∑ c ∈ range 210, |C c| with hK
@@ -649,8 +649,8 @@ theorem large_bound (hM : MertensAP 210) : ∀ᶠ X : ℕ in atTop,
           nlinarith
       _ ≤ 146 / 10000 := by linarith [Real.log_two_lt_d9]
   -- the per-form bounds
-  have hform : ∀ i : Fin 6, ∑ p ∈ largeR X, (#(badSet X i p) : ℝ) ≤
-      X * (#(badRes i) * (146 / 10000)) + #(largeR X) := by
+  have hform : ∀ i : Fin 6, ∑ p ∈ largeR X, ((badSet X i p).card : ℝ) ≤
+      X * ((badRes i).card * (146 / 10000)) + (largeR X).card := by
     intro i
     apply sum_form_le i
     · intro p hp
@@ -658,18 +658,18 @@ theorem large_bound (hM : MertensAP 210) : ∀ᶠ X : ℕ in atTop,
     · intro c hc
       exact hclass c (badRes_subset i c hc).1 (badRes_subset i c hc).2
   -- the endpoint terms
-  have hcard : (6 * #(largeR X) : ℝ) ≤ (16 / 1000) * X :=
+  have hcard : (6 * (largeR X).card : ℝ) ≤ (16 / 1000) * X :=
     card_largeR_le hX3 (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hX2'))
-  have hsum : ∑ i : Fin 6, (#(badRes i) : ℝ) = 40 := by exact_mod_cast sum_card_badRes
-  calc (∑ i, ∑ p ∈ largeR X, #(badSet X i p) : ℝ)
-      ≤ ∑ i : Fin 6, ((X : ℝ) * (#(badRes i) * (146 / 10000)) + #(largeR X)) :=
+  have hsum : ∑ i : Fin 6, ((badRes i).card : ℝ) = 40 := by exact_mod_cast sum_card_badRes
+  calc (∑ i, ∑ p ∈ largeR X, (badSet X i p).card : ℝ)
+      ≤ ∑ i : Fin 6, ((X : ℝ) * ((badRes i).card * (146 / 10000)) + (largeR X).card) :=
         sum_le_sum fun i _ => hform i
-    _ = (X : ℝ) * ((∑ i : Fin 6, (#(badRes i) : ℝ)) * (146 / 10000)) + 6 * #(largeR X) := by
+    _ = (X : ℝ) * ((∑ i : Fin 6, ((badRes i).card : ℝ)) * (146 / 10000)) + 6 * (largeR X).card := by
         rw [sum_add_distrib, ← mul_sum, ← sum_mul, sum_const, card_univ, Fintype.card_fin,
           nsmul_eq_mul]
         push_cast
         ring
-    _ = (X : ℝ) * (40 * (146 / 10000)) + 6 * #(largeR X) := by rw [hsum]
+    _ = (X : ℝ) * (40 * (146 / 10000)) + 6 * (largeR X).card := by rw [hsum]
     _ ≤ (60 / 100) * X := by linarith
 
 end Erdos727

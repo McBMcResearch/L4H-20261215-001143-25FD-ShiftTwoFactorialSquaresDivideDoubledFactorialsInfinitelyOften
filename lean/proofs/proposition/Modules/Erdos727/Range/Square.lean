@@ -48,7 +48,7 @@ theorem exists_root_sq {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) :
     rw [hvr, sub_self, mul_zero]
 
 theorem card_sqSet_le {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ) :
-    #(sqSet X i p) ≤ X / p ^ 2 + 1 := by
+    (sqSet X i p).card ≤ X / p ^ 2 + 1 := by
   obtain ⟨r, hr⟩ := exists_root_sq hp hpY i
   have hpos : 0 < p ^ 2 := pow_pos hp.pos 2
   have h : sqSet X i p = {v ∈ Ico X (X + X) | v % p ^ 2 = r} := by
@@ -110,7 +110,7 @@ noncomputable def sqRange (X : ℕ) : Finset ℕ := (primeRange X).filter fun p 
 
 /-- Only the primes with `p² ≤ 2 Cb X` contribute to the square events. -/
 theorem sum_sqSet_eq (X : ℕ) (i : Fin 6) :
-    ∑ p ∈ primeRange X, #(sqSet X i p) = ∑ p ∈ sqRange X, #(sqSet X i p) := by
+    ∑ p ∈ primeRange X, (sqSet X i p).card = ∑ p ∈ sqRange X, (sqSet X i p).card := by
   unfold sqRange
   symm
   apply Finset.sum_filter_of_ne
@@ -120,15 +120,15 @@ theorem sum_sqSet_eq (X : ℕ) (i : Fin 6) :
   exact hne (by rw [sqSet_eq_empty i hlt, card_empty])
 
 /-- `#(sqRange X) ≤ √(2 Cb X) + 1`. -/
-theorem card_sqRange_le (X : ℕ) : (#(sqRange X) : ℝ) ≤ √(2 * Cb * X) + 1 := by
+theorem card_sqRange_le (X : ℕ) : ((sqRange X).card : ℝ) ≤ √(2 * Cb * X) + 1 := by
   have hsub : sqRange X ⊆ range (Nat.sqrt (2 * Cb * X) + 1) := by
     intro p hp
     unfold sqRange at hp
     rw [mem_filter] at hp
     rw [mem_range, Nat.lt_succ_iff, Nat.le_sqrt']
     exact hp.2
-  have h1 : #(sqRange X) ≤ Nat.sqrt (2 * Cb * X) + 1 := (card_le_card hsub).trans (by simp)
-  calc (#(sqRange X) : ℝ) ≤ ((Nat.sqrt (2 * Cb * X) + 1 : ℕ) : ℝ) := by exact_mod_cast h1
+  have h1 : (sqRange X).card ≤ Nat.sqrt (2 * Cb * X) + 1 := (card_le_card hsub).trans (by simp)
+  calc ((sqRange X).card : ℝ) ≤ ((Nat.sqrt (2 * Cb * X) + 1 : ℕ) : ℝ) := by exact_mod_cast h1
     _ = (Nat.sqrt (2 * Cb * X) : ℝ) + 1 := by push_cast; ring
     _ ≤ √(2 * Cb * X) + 1 := by
         have := Real.nat_sqrt_le_real_sqrt (a := 2 * Cb * X)
@@ -137,28 +137,28 @@ theorem card_sqRange_le (X : ℕ) : (#(sqRange X) : ℝ) ≤ √(2 * Cb * X) + 1
 
 /-- The bound for a single form: `∑_p #(sqSet X i p) ≤ X / Y + √(2 Cb X) + 1`. -/
 theorem sum_sqSet_le (X : ℕ) (i : Fin 6) :
-    (∑ p ∈ primeRange X, (#(sqSet X i p) : ℝ)) ≤ (X : ℝ) / Y + (√(2 * Cb * X) + 1) := by
-  have h1 : (∑ p ∈ primeRange X, (#(sqSet X i p) : ℝ)) =
-      ∑ p ∈ sqRange X, (#(sqSet X i p) : ℝ) := by
+    (∑ p ∈ primeRange X, ((sqSet X i p).card : ℝ)) ≤ (X : ℝ) / Y + (√(2 * Cb * X) + 1) := by
+  have h1 : (∑ p ∈ primeRange X, ((sqSet X i p).card : ℝ)) =
+      ∑ p ∈ sqRange X, ((sqSet X i p).card : ℝ) := by
     exact_mod_cast sum_sqSet_eq X i
   rw [h1]
   have hY : ∀ p ∈ sqRange X, Y < p := fun p hp => by
     unfold sqRange at hp
     rw [mem_filter, mem_primeRange] at hp
     exact hp.1.2.1
-  calc ∑ p ∈ sqRange X, (#(sqSet X i p) : ℝ)
+  calc ∑ p ∈ sqRange X, ((sqSet X i p).card : ℝ)
       ≤ ∑ p ∈ sqRange X, ((X : ℝ) / (p : ℝ) ^ 2 + 1) := by
         apply Finset.sum_le_sum
         intro p hp
         unfold sqRange at hp
         rw [mem_filter, mem_primeRange] at hp
-        calc (#(sqSet X i p) : ℝ) ≤ ((X / p ^ 2 + 1 : ℕ) : ℝ) := by
+        calc ((sqSet X i p).card : ℝ) ≤ ((X / p ^ 2 + 1 : ℕ) : ℝ) := by
               exact_mod_cast card_sqSet_le hp.1.1 hp.1.2.1 i X
           _ ≤ (X : ℝ) / (p : ℝ) ^ 2 + 1 := by
               have := Nat.cast_div_le (α := ℝ) (m := X) (n := p ^ 2)
               push_cast at this ⊢
               linarith
-    _ = (X : ℝ) * ∑ p ∈ sqRange X, (1 : ℝ) / (p : ℝ) ^ 2 + #(sqRange X) := by
+    _ = (X : ℝ) * ∑ p ∈ sqRange X, (1 : ℝ) / (p : ℝ) ^ 2 + (sqRange X).card := by
         rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.mul_sum]
         congr 1
         apply Finset.sum_congr rfl
@@ -172,7 +172,7 @@ theorem sum_sqSet_le (X : ℕ) (i : Fin 6) :
 
 /-- **Section 5**: the square events. -/
 theorem sq_bound : ∀ᶠ X : ℕ in atTop,
-    (∑ i, ∑ p ∈ primeRange X, #(sqSet X i p) : ℝ) ≤ (1 / 100) * X := by
+    (∑ i, ∑ p ∈ primeRange X, (sqSet X i p).card : ℝ) ≤ (1 / 100) * X := by
   rw [Filter.eventually_atTop]
   refine ⟨2 * Cb * 3000 ^ 2 + 3000, fun X hX => ?_⟩
   have hCb : (1 : ℝ) ≤ Cb := by
@@ -192,7 +192,7 @@ theorem sq_bound : ∀ᶠ X : ℕ in atTop,
         _ = X / 3000 := Real.sqrt_sq (by positivity)
     linarith
   have hY : (Y : ℝ) = 1000 := by unfold Y; norm_num
-  calc ∑ i, ∑ p ∈ primeRange X, (#(sqSet X i p) : ℝ)
+  calc ∑ i, ∑ p ∈ primeRange X, ((sqSet X i p).card : ℝ)
       ≤ ∑ i : Fin 6, ((X : ℝ) / Y + (√(2 * Cb * X) + 1)) :=
         Finset.sum_le_sum fun i _ => sum_sqSet_le X i
     _ = 6 * ((X : ℝ) / Y + (√(2 * Cb * X) + 1)) := by

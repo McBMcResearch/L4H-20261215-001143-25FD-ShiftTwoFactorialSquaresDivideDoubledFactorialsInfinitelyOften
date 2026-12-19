@@ -96,9 +96,9 @@ theorem indicator_eq_fourier {q : ℕ} (hq : 0 < q) {T : Finset ℕ} (hT : T ⊆
 /-- Counting through Fourier coefficients. -/
 theorem card_filter_eq_fourier {q : ℕ} (hq : 0 < q) {T : Finset ℕ} (hT : T ⊆ range q)
     (n : ℕ → ℕ) (L : ℕ) :
-    (#{z ∈ range L | n z % q ∈ T} : ℂ) =
+    (((range L).filter (fun z => n z % q ∈ T)).card : ℂ) =
       (1 / q : ℂ) * ∑ h ∈ range q, fourier q T h * ∑ z ∈ range L, e ((h : ℝ) * n z / q) := by
-  have h1 : (#{z ∈ range L | n z % q ∈ T} : ℂ)
+  have h1 : (((range L).filter (fun z => n z % q ∈ T)).card : ℂ)
       = ∑ z ∈ range L, if n z % q ∈ T then (1 : ℂ) else 0 := by
     rw [Finset.card_filter]
     push_cast
@@ -236,8 +236,8 @@ let `n z ≡ p - j (mod p)` for all `z`.  Then
   + q⁻¹ ∑_{h < q, p^(J-1) ∤ h} ‖\hat T(h)‖ ‖∑_{z<L} e(h n z / q)‖`. -/
 theorem card_filter_le_main_add_error {p j J : ℕ} (hp : p.Prime) (hJ : 1 ≤ J) (hj : 1 ≤ j)
     (hjp : j ≤ p) (n : ℕ → ℕ) (hn : ∀ z, n z % p = p - j) (L : ℕ) :
-    (#{z ∈ range L | n z % p ^ J ∈ digitSet p (carryDigits p j J)} : ℝ) ≤
-      L * #(digitSet p (carryDigits p j J)) / p ^ (J - 1) +
+    (((range L).filter (fun z => n z % p ^ J ∈ digitSet p (carryDigits p j J))).card : ℝ) ≤
+      L * (digitSet p (carryDigits p j J)).card / p ^ (J - 1) +
       (1 / p ^ J : ℝ) * ∑ h ∈ (range (p ^ J)).filter (fun h => ¬ p ^ (J - 1) ∣ h),
         ‖fourier (p ^ J) (digitSet p (carryDigits p j J)) h‖ * ‖∑ z ∈ range L, e ((h : ℝ) * n z / p ^ J)‖ := by
   have hp0 : 0 < p := hp.pos
@@ -272,7 +272,7 @@ theorem card_filter_le_main_add_error {p j J : ℕ} (hp : p.Prime) (hJ : 1 ≤ J
   rw [← Finset.sum_filter_add_sum_filter_not (range q) (fun h => q' ∣ h)] at hcount
   -- the main term
   have hmain : ∑ h ∈ (range q).filter (fun h => q' ∣ h),
-      fourier q T h * ∑ z ∈ range L, e ((h : ℝ) * n z / q) = (p : ℂ) * ((#T : ℂ) * L) := by
+      fourier q T h * ∑ z ∈ range L, e ((h : ℝ) * n z / q) = (p : ℂ) * ((T.card : ℂ) * L) := by
     have himg : (range q).filter (fun h => q' ∣ h) = (range p).image (fun c => q' * c) := by
       ext h
       simp only [mem_filter, mem_range, mem_image]
@@ -286,9 +286,9 @@ theorem card_filter_le_main_add_error {p j J : ℕ} (hp : p.Prime) (hJ : 1 ≤ J
         rw [hqq']
         exact Nat.mul_lt_mul_of_pos_left hc hq'pos
     have hterm : ∀ c ∈ range p, fourier q T (q' * c) *
-        ∑ z ∈ range L, e (((q' * c : ℕ) : ℝ) * n z / q) = (#T : ℂ) * L := by
+        ∑ z ∈ range L, e (((q' * c : ℕ) : ℝ) * n z / q) = (T.card : ℂ) * L := by
       intro c _
-      have hF : fourier q T (q' * c) = (#T : ℂ) * e (-((c : ℝ) * a) / p) := by
+      have hF : fourier q T (q' * c) = (T.card : ℂ) * e (-((c : ℝ) * a) / p) := by
         unfold fourier
         have hz : ∀ r ∈ T, e (-(((q' * c : ℕ) : ℝ) * r) / q) = e (-((c : ℝ) * a) / p) := by
           intro r hr
@@ -320,12 +320,12 @@ theorem card_filter_le_main_add_error {p j J : ℕ} (hp : p.Prime) (hJ : 1 ≤ J
       rw [hF, hW]
       have h1 : e (-((c : ℝ) * a) / p) * e (((c : ℝ) * a) / p) = 1 := by
         rw [← e_add, neg_div, neg_add_cancel, e_zero]
-      calc (#T : ℂ) * e (-((c : ℝ) * a) / p) * ((L : ℂ) * e (((c : ℝ) * a) / p))
-          = (#T : ℂ) * L * (e (-((c : ℝ) * a) / p) * e (((c : ℝ) * a) / p)) := by ring
-        _ = (#T : ℂ) * L := by rw [h1, mul_one]
+      calc (T.card : ℂ) * e (-((c : ℝ) * a) / p) * ((L : ℂ) * e (((c : ℝ) * a) / p))
+          = (T.card : ℂ) * L * (e (-((c : ℝ) * a) / p) * e (((c : ℝ) * a) / p)) := by ring
+        _ = (T.card : ℂ) * L := by rw [h1, mul_one]
     rw [himg, Finset.sum_image (fun a _ b _ hab => Nat.eq_of_mul_eq_mul_left hq'pos hab)]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have hmain' : (1 / q : ℂ) * ((p : ℂ) * ((#T : ℂ) * L)) = (((L : ℝ) * #T / q' : ℝ) : ℂ) := by
+  have hmain' : (1 / q : ℂ) * ((p : ℂ) * ((T.card : ℂ) * L)) = (((L : ℝ) * T.card / q' : ℝ) : ℂ) := by
     have hpC : (p : ℂ) ≠ 0 := by exact_mod_cast hp0.ne'
     have hq'C : (q' : ℂ) ≠ 0 := by exact_mod_cast hq'pos.ne'
     rw [hqq']
@@ -340,7 +340,7 @@ theorem card_filter_le_main_add_error {p j J : ℕ} (hp : p.Prime) (hJ : 1 ≤ J
     gcongr
     exact (norm_sum_le _ _).trans (le_of_eq (Finset.sum_congr rfl fun h _ => norm_mul _ _))
   -- assemble via real parts
-  have hre : (#{z ∈ range L | n z % q ∈ T} : ℝ) = (L : ℝ) * #T / q' +
+  have hre : (((range L).filter (fun z => n z % q ∈ T)).card : ℝ) = (L : ℝ) * T.card / q' +
       ((1 / q : ℂ) * ∑ h ∈ (range q).filter (fun h => ¬ q' ∣ h),
         fourier q T h * ∑ z ∈ range L, e ((h : ℝ) * n z / q)).re := by
     have h := congrArg Complex.re hcount

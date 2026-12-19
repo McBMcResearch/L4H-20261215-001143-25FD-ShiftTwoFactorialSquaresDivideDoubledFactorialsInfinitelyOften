@@ -12,7 +12,7 @@ open Finset
 
 /-- At most `N / m + 1` integers of `Ico X (X + N)` lie in a given residue class modulo `m`. -/
 theorem card_filter_mod_eq_le {X N m r : ℕ} (hm : 0 < m) :
-    #{v ∈ Ico X (X + N) | v % m = r} ≤ N / m + 1 := by
+    ((Ico X (X + N)).filter (fun v => v % m = r)).card ≤ N / m + 1 := by
   -- The map `v ↦ (v - X) / m` sends the filtered set into `range (N / m + 1)` injectively.
   have key : ∀ v ∈ {v ∈ Ico X (X + N) | v % m = r}, (v - X) / m ∈ range (N / m + 1) := by
     intro v hv
@@ -41,7 +41,7 @@ theorem card_filter_mod_eq_le {X N m r : ℕ} (hm : 0 < m) :
 
 /-- At most `#T * (N / m + 1)` integers of `Ico X (X + N)` have residue in `T` modulo `m`. -/
 theorem card_filter_mod_mem_le {X N m : ℕ} (hm : 0 < m) (T : Finset ℕ) :
-    #{v ∈ Ico X (X + N) | v % m ∈ T} ≤ #T * (N / m + 1) := by
+    ((Ico X (X + N)).filter (fun v => v % m ∈ T)).card ≤ T.card * (N / m + 1) := by
   have hsub : {v ∈ Ico X (X + N) | v % m ∈ T} ⊆
       T.biUnion (fun r => {v ∈ Ico X (X + N) | v % m = r}) := by
     intro v hv
@@ -53,8 +53,8 @@ theorem card_filter_mod_mem_le {X N m : ℕ} (hm : 0 < m) (T : Finset ℕ) :
 
 /-- Real-valued form: `#{v ∈ Ico X (X+N) | v % m = r} ≤ N / m + 1`. -/
 theorem card_filter_mod_eq_le_real {X N m r : ℕ} (hm : 0 < m) :
-    (#{v ∈ Ico X (X + N) | v % m = r} : ℝ) ≤ N / m + 1 := by
-  calc (#{v ∈ Ico X (X + N) | v % m = r} : ℝ) ≤ ((N / m + 1 : ℕ) : ℝ) := by
+    (((Ico X (X + N)).filter (fun v => v % m = r)).card : ℝ) ≤ N / m + 1 := by
+  calc (((Ico X (X + N)).filter (fun v => v % m = r)).card : ℝ) ≤ ((N / m + 1 : ℕ) : ℝ) := by
         exact_mod_cast card_filter_mod_eq_le (r := r) hm
     _ ≤ N / m + 1 := by
         push_cast
@@ -67,7 +67,7 @@ reduces to counting residues: for a function `g : ℕ → ℕ` with
 `v ∈ Ico X (X + N)` with `v % m = r` and `g v % M ∈ T` is at most `#T * (N / M + 1)`. -/
 theorem card_filter_image_mod_le {X N m M r : ℕ} (hM : 0 < M) (g : ℕ → ℕ) (T : Finset ℕ)
     (hinj : ∀ v v', v % m = r → v' % m = r → g v % M = g v' % M → v % M = v' % M) :
-    #{v ∈ Ico X (X + N) | v % m = r ∧ g v % M ∈ T} ≤ #T * (N / M + 1) := by
+    ((Ico X (X + N)).filter (fun v => v % m = r ∧ g v % M ∈ T)).card ≤ T.card * (N / M + 1) := by
   have hsub : {v ∈ Ico X (X + N) | v % m = r ∧ g v % M ∈ T} ⊆
       T.biUnion (fun s => {v ∈ Ico X (X + N) | v % m = r ∧ g v % M = s}) := by
     intro v hv

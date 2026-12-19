@@ -61,7 +61,7 @@ theorem digitSet_subset_range {p : ℕ} (hp : 0 < p) (Ds : List (Finset ℕ))
       _ = p ^ Ds.length * p := mul_comm _ _
 
 theorem card_digitSet_le (p : ℕ) (Ds : List (Finset ℕ)) :
-    #(digitSet p Ds) ≤ (Ds.map Finset.card).prod := by
+    (digitSet p Ds).card ≤ (Ds.map Finset.card).prod := by
   induction Ds with
   | nil => simp [digitSet]
   | cons D Ds ih =>
@@ -200,7 +200,7 @@ theorem carryDigits_interval {p j : ℕ} (hp : 0 < p) (_hj : j ≤ p) (J : ℕ) 
       · exact h3
 
 theorem card_carryDigitSet_le (p j : ℕ) {J : ℕ} (hJ : 1 ≤ J) :
-    #(digitSet p (carryDigits p j J)) ≤ ((p + 1) / 2) ^ (J - 1) := by
+    (digitSet p (carryDigits p j J)).card ≤ ((p + 1) / 2) ^ (J - 1) := by
   refine (card_digitSet_le p _).trans ?_
   induction J with
   | zero => omega
@@ -313,7 +313,7 @@ theorem mem_carryDigitSet_of_noCarry {p j J n : ℕ} (hp : p.Prime) (hodd : p �
 
 /-- **(7.1)**: the residue-count bound. -/
 theorem card_badSet_le {p : ℕ} (hp : p.Prime) (hpY : Y < p) (i : Fin 6) (X : ℕ) {ℓ : ℕ}
-    (hℓ : 1 ≤ ℓ) : #(badSet X i p) ≤ ((p + 1) / 2) ^ (ℓ - 1) * (X / p ^ ℓ + 1) := by
+    (hℓ : 1 ≤ ℓ) : (badSet X i p).card ≤ ((p + 1) / 2) ^ (ℓ - 1) * (X / p ^ ℓ + 1) := by
   have hp0 : 0 < p := hp.pos
   have hpY' : 1000 < p := hpY
   have hs1 := shift_pos i

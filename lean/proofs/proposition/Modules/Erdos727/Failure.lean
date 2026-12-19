@@ -77,17 +77,17 @@ theorem failSet_subset (X : ℕ) :
 
 /-- **Union bound**. -/
 theorem card_failSet_le (X : ℕ) :
-    #(failSet X) ≤ ∑ i, ∑ p ∈ primeRange X, (#(sqSet X i p) + #(badSet X i p)) := by
-  calc #(failSet X) ≤ #((univ : Finset (Fin 6)).biUnion fun i =>
-      (primeRange X).biUnion fun p => sqSet X i p ∪ badSet X i p) :=
+    (failSet X).card ≤ ∑ i, ∑ p ∈ primeRange X, ((sqSet X i p).card + (badSet X i p).card) := by
+  calc (failSet X).card ≤ ((univ : Finset (Fin 6)).biUnion fun i =>
+      (primeRange X).biUnion fun p => sqSet X i p ∪ badSet X i p).card :=
         Finset.card_le_card (failSet_subset X)
-    _ ≤ ∑ i, #((primeRange X).biUnion fun p => sqSet X i p ∪ badSet X i p) :=
+    _ ≤ ∑ i, ((primeRange X).biUnion fun p => sqSet X i p ∪ badSet X i p).card :=
         Finset.card_biUnion_le
-    _ ≤ ∑ i, ∑ p ∈ primeRange X, #(sqSet X i p ∪ badSet X i p) :=
+    _ ≤ ∑ i, ∑ p ∈ primeRange X, (sqSet X i p ∪ badSet X i p).card :=
         Finset.sum_le_sum fun i _ => Finset.card_biUnion_le
     _ ≤ _ := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun p _ => Finset.card_union_le _ _
 
-theorem exists_good_of_card_lt {X : ℕ} (h : #(failSet X) < X) :
+theorem exists_good_of_card_lt {X : ℕ} (h : (failSet X).card < X) :
     ∃ v ∈ Ico X (2 * X), Good (F v) := by
   classical
   by_contra hcon
@@ -102,7 +102,7 @@ theorem exists_good_of_card_lt {X : ℕ} (h : #(failSet X) < X) :
   omega
 
 /-- If almost every scale has a good parameter, there are infinitely many good `n`. -/
-theorem infinite_good_of_eventually (h : ∀ᶠ X : ℕ in Filter.atTop, #(failSet X) < X) :
+theorem infinite_good_of_eventually (h : ∀ᶠ X : ℕ in Filter.atTop, (failSet X).card < X) :
     Set.Infinite {n : ℕ | Good n} := by
   rw [Filter.eventually_atTop] at h
   obtain ⟨X₀, hX₀⟩ := h

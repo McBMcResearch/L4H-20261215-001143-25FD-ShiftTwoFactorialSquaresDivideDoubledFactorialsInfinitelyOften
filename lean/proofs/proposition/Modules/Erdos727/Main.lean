@@ -16,15 +16,15 @@ namespace Erdos727
 
 open Finset Real Filter
 
-theorem card_failSet_lt (hM : MertensAP 210) : ∀ᶠ X : ℕ in atTop, #(failSet X) < X := by
+theorem card_failSet_lt (hM : MertensAP 210) : ∀ᶠ X : ℕ in atTop, (failSet X).card < X := by
   filter_upwards [sq_bound, small_bound, medium_bound, large_bound hM, eventually_ge_atTop 1]
     with X h1 h2 h3 h4 hX
-  have hcast : (#(failSet X) : ℝ) ≤
-      ∑ i, ∑ p ∈ primeRange X, ((#(sqSet X i p) : ℝ) + #(badSet X i p)) := by
+  have hcast : ((failSet X).card : ℝ) ≤
+      ∑ i, ∑ p ∈ primeRange X, (((sqSet X i p).card : ℝ) + (badSet X i p).card) := by
     exact_mod_cast card_failSet_le X
-  have hsplit : ∀ i : Fin 6, ∑ p ∈ primeRange X, ((#(sqSet X i p) : ℝ) + #(badSet X i p)) =
-      ∑ p ∈ primeRange X, (#(sqSet X i p) : ℝ) + (∑ p ∈ smallR X, (#(badSet X i p) : ℝ)
-        + ∑ p ∈ mediumR X, (#(badSet X i p) : ℝ) + ∑ p ∈ largeR X, (#(badSet X i p) : ℝ)) := by
+  have hsplit : ∀ i : Fin 6, ∑ p ∈ primeRange X, (((sqSet X i p).card : ℝ) + (badSet X i p).card) =
+      ∑ p ∈ primeRange X, ((sqSet X i p).card : ℝ) + (∑ p ∈ smallR X, ((badSet X i p).card : ℝ)
+        + ∑ p ∈ mediumR X, ((badSet X i p).card : ℝ) + ∑ p ∈ largeR X, ((badSet X i p).card : ℝ)) := by
     intro i
     rw [Finset.sum_add_distrib]
     congr 1
@@ -32,7 +32,7 @@ theorem card_failSet_lt (hM : MertensAP 210) : ∀ᶠ X : ℕ in atTop, #(failSe
   rw [Finset.sum_congr rfl (fun i _ => hsplit i)] at hcast
   simp only [Finset.sum_add_distrib] at hcast
   have hX' : (1 : ℝ) ≤ X := by exact_mod_cast hX
-  have : (#(failSet X) : ℝ) < X := by linarith
+  have : ((failSet X).card : ℝ) < X := by linarith
   exact_mod_cast this
 
 /-- **Main theorem, conditional form**: infinitely many `n` satisfy `((n+3)!)² ∣ (2n)!`. -/

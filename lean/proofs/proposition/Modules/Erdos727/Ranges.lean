@@ -34,9 +34,9 @@ noncomputable def largeR (X : ℕ) : Finset ℕ :=
   (primeRange X).filter fun p => (X : ℝ) ^ ((1 : ℝ) / 2 + η) < p
 
 theorem sum_badSet_split (X : ℕ) (i : Fin 6) :
-    ∑ p ∈ primeRange X, #(badSet X i p) =
-      ∑ p ∈ smallR X, #(badSet X i p) + ∑ p ∈ mediumR X, #(badSet X i p)
-        + ∑ p ∈ largeR X, #(badSet X i p) := by
+    ∑ p ∈ primeRange X, (badSet X i p).card =
+      ∑ p ∈ smallR X, (badSet X i p).card + ∑ p ∈ mediumR X, (badSet X i p).card
+        + ∑ p ∈ largeR X, (badSet X i p).card := by
   have hAB : (X : ℝ) ^ ((1 : ℝ) / 20) ≤ (X : ℝ) ^ ((1 : ℝ) / 2 + η) := by
     rcases Nat.eq_zero_or_pos X with hX | hX
     · subst hX

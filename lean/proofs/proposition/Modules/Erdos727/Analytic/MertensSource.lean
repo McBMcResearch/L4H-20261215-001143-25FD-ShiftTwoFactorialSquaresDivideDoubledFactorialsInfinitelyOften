@@ -7,7 +7,7 @@ import Mathlib
 This module backports the Mertens-theory lemmas required by a downstream
 number-theoretic formalization from the upstream teorth/mathlib4 fork to the
 repository's pinned Mathlib v4.32.0.  Statements and proof bodies are copied
-verbatim from the pinned upstream source; only module headers and imports are
+verbatim from the pinned upstream source; only module headers and import lines are
 adjusted.
 
 Upstream: teorth/mathlib4 @ `da1f94df976c7cd38117281c57d6ee3046c8d104`
